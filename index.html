@@ -381,12 +381,16 @@ $('imp').onclick=function(){
 if(!getKey()){$('settings').open=true;}
 
 var DB_URL='';
+var SYNC_CODE='7ecda20522a392f233be8e3f';
 var sync={on:false,es:null,remote:{},ready:false};
 var FK=['days','id','kind','plat','poster','status','time','title','total','watched'];
-function cfg(){try{return{url:DB_URL||localStorage.getItem('ott-sync-db')||'',code:localStorage.getItem('ott-sync-code')||''};}catch(e){return{url:DB_URL,code:''};}}
+function cfg(){try{return{url:DB_URL||localStorage.getItem('ott-sync-db')||'',code:SYNC_CODE||localStorage.getItem('ott-sync-code')||''};}catch(e){return{url:DB_URL,code:''};}}
+function ni(v){v=parseInt(v,10);return v>0?v:0;}
 function norm(x){
   var d=x.days;if(d&&!Array.isArray(d))d=Object.keys(d).map(function(k){return d[k];});
-  return {id:String(x.id),title:x.title||'',plat:x.plat||'기타',kind:x.kind||'기타',status:x.status||'ended',total:x.total||null,watched:+x.watched||0,days:(d||[]).slice(),poster:x.poster||'',time:x.time||''};
+  d=(d||[]).filter(function(n){return Number.isInteger(n)&&n>=0&&n<=6;});
+  var st=['airing','ended','upcoming'].indexOf(x.status)>-1?x.status:'ended';
+  return {id:String(x.id).replace(/\D/g,''),title:String(x.title||'').slice(0,200),plat:String(x.plat||'기타').slice(0,30),kind:String(x.kind||'기타').slice(0,30),status:st,total:ni(x.total)||null,watched:ni(x.watched),days:d,poster:/^\/[\w.-]{1,80}$/.test(x.poster||'')?x.poster:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:''};
 }
 function canon(o){return JSON.stringify(norm(o),FK);}
 function dbu(sub){var c=cfg();return c.url.replace(/\/+$/,'')+'/media_'+c.code+'/items'+sub+'.json';}
@@ -415,7 +419,7 @@ function syncStart(){
   es.addEventListener('put',function(ev){
     var m=JSON.parse(ev.data),p=m.path,d=m.data;
     if(p==='/'){
-      var rm={};if(d)Object.keys(d).forEach(function(k){rm[k]=norm(d[k]);});
+      var rm={};if(d&&typeof d==='object')Object.keys(d).forEach(function(k){if(/^\d{1,20}$/.test(k)&&d[k]&&typeof d[k]==='object')rm[k]=norm(Object.assign({},d[k],{id:k}));});
       sync.remote=rm;
       var base=Object.assign({},rm),merged=false;
       try{merged=localStorage.getItem('ott-sync-merged')===c.code;}catch(e){}
@@ -428,7 +432,8 @@ function syncStart(){
       setCloud('☁️','동기화됨 · 작품 '+items.length+'개');
     }else if(p.split('/').length===2){
       var id=p.slice(1);
-      if(d===null)delete sync.remote[id];else sync.remote[id]=norm(d);
+      if(!/^\d{1,20}$/.test(id))return;
+      if(!d||typeof d!=='object')delete sync.remote[id];else sync.remote[id]=norm(Object.assign({},d,{id:id}));
       items=Object.keys(sync.remote).map(function(k){return norm(sync.remote[k]);}).sort(byNew);
       cache();render();
     }
@@ -437,7 +442,7 @@ function syncStart(){
   es.onerror=function(){if(sync.on)setCloud('☁️…','연결이 끊겼어요. 자동으로 다시 연결해요…');};
 }
 $('syncSave').onclick=async function(){
-  var url=(DB_URL||$('dbIn').value).trim().replace(/\/+$/,''),code=$('syncIn').value.trim(),m=$('syncMsg');
+  var url=(DB_URL||$('dbIn').value).trim().replace(/\/+$/,''),code=SYNC_CODE||$('syncIn').value.trim(),m=$('syncMsg');
   if(!/^https:\/\/[\w.-]+\.(firebasedatabase\.app|firebaseio\.com)$/.test(url)){m.textContent='데이터베이스 주소 형식이 올바르지 않아요.';return;}
   if(!/^[A-Za-z0-9]{16,}$/.test(code)){m.textContent='동기화 코드는 영문·숫자 16자 이상이어야 해요.';return;}
   m.textContent='확인 중…';
@@ -450,6 +455,7 @@ $('syncSave').onclick=async function(){
   }catch(e){m.textContent=e==='deny'?'접근이 거부됐어요. 코드가 규칙과 같은지, 규칙을 게시했는지 확인해 주세요.':'연결하지 못했어요. 주소와 인터넷 연결을 확인해 주세요.';}
 };
 $('syncOff').onclick=function(){try{localStorage.removeItem('ott-sync-code');}catch(e){}syncStop();setCloud('','동기화를 껐어요. 이 기기의 기록은 그대로 남아요.');};
+if(SYNC_CODE){$('syncIn').disabled=true;$('syncIn').placeholder='코드는 자동으로 설정돼 있어요';}
 $('dbIn').value=cfg().url;if(DB_URL)$('dbRow').classList.add('hide');
 
 load();drawDays();render();syncStart();
