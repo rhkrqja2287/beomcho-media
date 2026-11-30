@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>범초미디어</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b5bf0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="범초미디어">
+<style>
+:root{--bg:#f6f6f9;--card:#fff;--tx:#1c1c28;--sub:#6b6b80;--line:#e4e4ee;--pri:#5b5bf0;--pri-t:#fff;--ok:#16a36a;--warn:#e8590c;--chip:#eeeef7;--tbg:#fff1e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14141c;--card:#1e1e2a;--tx:#ececf4;--sub:#9a9ab0;--line:#2e2e3e;--pri:#7c7cff;--pri-t:#10101a;--ok:#3ccf91;--warn:#ff8a4c;--chip:#2a2a3a;--tbg:#3b2a20}}
+:root[data-theme="dark"]{--bg:#14141c;--card:#1e1e2a;--tx:#ececf4;--sub:#9a9ab0;--line:#2e2e3e;--pri:#7c7cff;--pri-t:#10101a;--ok:#3ccf91;--warn:#ff8a4c;--chip:#2a2a3a;--tbg:#3b2a20}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.45}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:22px;margin:6px 0 2px}
+.today{color:var(--sub);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;font-family:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;background:var(--pri);color:var(--pri-t)}
+.btn.ghost{background:var(--chip);color:var(--tx)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:14px}
+.day.on{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+.filters{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}
+.f{flex:none;border:0;border-radius:20px;padding:8px 14px;background:var(--chip);color:var(--tx);font-size:14px}
+.f.on{background:var(--pri);color:var(--pri-t)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.title{font-size:17px;font-weight:700;word-break:break-all}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.b{font-size:12px;padding:3px 8px;border-radius:12px;background:var(--chip);color:var(--sub)}
+.b.air{background:var(--pri);color:var(--pri-t)}.b.hot{background:var(--warn);color:#fff}.b.done{background:var(--ok);color:#fff}
+.sched{font-size:13px;color:var(--sub);margin-top:8px}
+.bar{height:8px;border-radius:6px;background:var(--chip);overflow:hidden;margin:10px 0 4px}
+.bar>i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.bar.full>i{background:var(--ok)}
+.prog{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl .btn{flex:1;padding:10px 6px}
+.eps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ep{min-width:36px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--sub);font-size:13px}
+.ep.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.mini{border:0;background:none;color:var(--sub);font-size:13px;padding:4px 6px}
+.empty{text-align:center;color:var(--sub);padding:30px 0}
+.hide{display:none}
+.btn:disabled{opacity:.6}
+.card.today{border:2px solid var(--warn);background:var(--tbg)}
+.poster{width:64px;height:92px;object-fit:cover;border-radius:8px;background:var(--chip);flex:none}
+.poster.ph{display:flex;align-items:center;justify-content:center;font-size:22px}
+.steps{display:flex;margin:14px 0 6px}
+.st{flex:1;min-width:0;position:relative;display:flex;justify-content:center;padding:0;border:0;background:none}
+.st::before,.st::after{content:"";position:absolute;top:50%;height:6px;margin-top:-3px;background:var(--chip)}
+.st::before{left:0;right:50%}.st::after{left:50%;right:0}
+.st:first-child::before,.st:last-child::after{display:none}
+.st.on::before,.st.nx::after{background:var(--ok)}
+.st i{position:relative;z-index:1;width:min(26px,100%);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--sub);font-size:10px;font-weight:600;font-style:normal;display:flex;align-items:center;justify-content:center}
+.steps.sm i{width:min(20px,100%);font-size:8px;border-width:1.5px}
+.st.on i{background:var(--ok);border-color:var(--ok);color:#fff}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet.hide{display:none}
+.panel{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:var(--pri-t);font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:40}
+.cand{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px;margin-top:8px;font-size:14px}
+.cand img,.cand .ph{width:42px;height:60px;object-fit:cover;border-radius:6px;background:var(--chip);flex:none}
+.cand small{display:block;color:var(--sub)}
+textarea{width:100%;height:70px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📺 범초미디어</h1>
+  <div class="today" id="today"></div>
+
+  <div id="sheet" class="sheet hide"><div class="card panel">
+    <div id="formTitle" style="font-weight:700">작품 등록</div>
+    <label>제목</label>
+    <div style="display:flex;gap:8px"><input id="fTitle" style="min-width:0" placeholder="예: 나 혼자 산다"><button type="button" class="btn" id="lookupBtn" style="flex:none;white-space:nowrap;padding:10px 12px">🔍 검색</button></div><div class="sched" id="aiMsg"></div><div id="cands"></div>
+    <div class="row">
+      <div><label>플랫폼</label>
+        <select id="fPlat"><option>넷플릭스</option><option>티빙</option><option>웨이브</option><option>디즈니+</option><option>쿠팡플레이</option><option>왓챠</option><option>TV(방송)</option><option>유튜브</option><option>기타</option></select></div>
+      <div><label>종류</label>
+        <select id="fKind"><option>드라마</option><option>예능</option><option>애니</option><option>영화/시리즈</option><option>기타</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>상태</label>
+        <select id="fStatus"><option value="airing">방영 중</option><option value="ended">종영/전편 공개</option><option value="upcoming">방영 예정</option></select></div>
+      <div><label>총 회차 (모르면 비움)</label>
+        <input id="fTotal" type="number" min="1" inputmode="numeric" placeholder="예: 12"></div>
+    </div>
+    <div id="daysBox">
+      <label>방영 요일 (여러 개 선택 가능)</label>
+      <div class="days" id="fDays"></div>
+      <label>방영 시간 (선택)</label>
+      <input id="fTime" type="time">
+    </div>
+    <label>지금까지 본 회차</label>
+    <input id="fWatched" type="number" min="0" inputmode="numeric" value="0">
+    <div class="ctl">
+      <button class="btn" id="saveBtn">등록하기</button>
+      <button class="btn ghost" id="cancelBtn">취소</button>
+    </div>
+  </div></div>
+
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+  <details class="card" id="settings"><summary style="font-weight:700;cursor:pointer">⚙️ 설정 · 백업</summary>
+    <label>TMDB API 키 (이 기기 브라우저에만 저장돼요)</label>
+    <div style="display:flex;gap:8px"><input id="keyIn" type="password" style="min-width:0" placeholder="API 키 붙여넣기"><button type="button" class="btn" id="keySave" style="flex:none">저장</button></div>
+    <div class="sched" id="keyMsg"></div>
+    <label>백업 (다른 기기로 옮길 때)</label>
+    <div class="row"><button type="button" class="btn ghost" id="exp">내보내기</button><button type="button" class="btn ghost" id="imp">가져오기</button></div>
+    <textarea id="bak" placeholder="내보내기 내용이 여기 나와요. 가져올 때는 여기에 붙여넣으세요."></textarea>
+    <div class="sched" id="bakMsg"></div>
+    <div class="sched" style="font-size:11px;margin-top:12px">This product uses the TMDB API but is not endorsed or certified by TMDB. 스트리밍 정보 제공: JustWatch.</div>
+  </details>
+</div>
+
+<button class="fab" id="fab" type="button" aria-label="작품 등록">+</button>
+<script>
+var DAYS=['일','월','화','수','목','금','토'];
+var KEY='ott-tracker-v1';
+var items=[],filter='all',editId=null,formDays=[],curPoster='';
+
+function load(){try{var r=localStorage.getItem(KEY);if(r)items=JSON.parse(r)||[];}catch(e){items=[];}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function $(id){return document.getElementById(id);}
+
+var now=new Date(),todayIdx=now.getDay();
+$('today').textContent='오늘은 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+DAYS[todayIdx]+'요일이에요';
+
+function drawDays(){
+  $('fDays').innerHTML=DAYS.map(function(d,i){return '<button type="button" class="day'+(formDays.indexOf(i)>-1?' on':'')+'" data-d="'+i+'">'+d+'</button>';}).join('');
+}
+$('fDays').addEventListener('click',function(e){
+  var t=e.target.closest('.day');if(!t)return;
+  var d=+t.dataset.d,p=formDays.indexOf(d);
+  if(p>-1)formDays.splice(p,1);else formDays.push(d);
+  drawDays();
+});
+$('fStatus').addEventListener('change',function(){$('daysBox').classList.toggle('hide',this.value!=='airing');});
+
+function resetForm(){
+  editId=null;formDays=[];
+  $('fTitle').value='';$('fTotal').value='';$('fWatched').value='0';curPoster='';$('fTime').value='';
+  $('fStatus').value='airing';$('daysBox').classList.remove('hide');
+  $('formTitle').textContent='작품 등록';$('saveBtn').textContent='등록하기';
+  drawDays();
+}
+$('cancelBtn').onclick=function(){resetForm();closeSheet();};
+
+$('saveBtn').onclick=function(){
+  var title=$('fTitle').value.trim();
+  if(!title){$('fTitle').focus();return;}
+  var total=parseInt($('fTotal').value,10);if(!(total>0))total=null;
+  var w=Math.max(0,parseInt($('fWatched').value,10)||0);
+  if(total&&w>total)w=total;
+  var st=$('fStatus').value;
+  var o={title:title,plat:$('fPlat').value,kind:$('fKind').value,status:st,total:total,watched:w,days:st==='airing'?formDays.slice().sort():[],poster:curPoster,time:st==='airing'?$('fTime').value:''};
+  if(editId){items=items.map(function(x){return x.id===editId?Object.assign(x,o):x;});}
+  else{o.id=Date.now()+''+Math.floor(Math.random()*1000);items.unshift(o);}
+  save();resetForm();closeSheet();render();
+};
+
+function nextAir(days){
+  if(!days.length)return null;
+  var best=8;
+  days.forEach(function(d){var diff=(d-todayIdx+7)%7;if(diff<best)best=diff;});
+  return best;
+}
+
+function card(x){
+  var total=x.total,w=x.watched,done=total&&w>=total;
+  var pct=total?Math.min(100,Math.round(w/total*100)):0;
+  var isTd=x.status==='airing'&&x.days.indexOf(todayIdx)>-1;var poster=x.poster?'<img class="poster" loading="lazy" alt="" src="https://image.tmdb.org/t/p/w185'+esc(x.poster)+'">':'<div class="poster ph">🎬</div>';var stTxt={airing:'방영 중',ended:'종영',upcoming:'방영 예정'}[x.status];
+  var badges='<span class="b'+(x.status==='airing'?' air':'')+'">'+stTxt+'</span><span class="b">'+esc(x.plat)+'</span><span class="b">'+esc(x.kind)+'</span>';
+  if(done)badges+='<span class="b done">완주 🎉</span>';
+  var sched='';
+  if(x.status==='airing'&&x.days.length){
+    var n=nextAir(x.days);
+    sched='매주 '+x.days.map(function(d){return DAYS[d];}).join('·')+'요일'+(x.time?' '+esc(x.time):'')+' 방영';
+    if(n===0){badges+='<span class="b hot">오늘 방영</span>';sched+=' · 오늘 새 회차!';}
+    else sched+=' · 다음 방영 '+(n===1?'내일':n+'일 후')+'('+DAYS[(todayIdx+n)%7]+')';
+  }else if(x.status==='airing'){sched='방영 요일 미지정';}
+  var prog=total?w+' / '+total+'부':w+'화까지 시청';
+  var eps='',steps=total&&total<=24;
+  if(steps){
+    for(var i=1;i<=total;i++)eps+='<button type="button" class="st'+(i<=w?' on':'')+(i<total&&i+1<=w?' nx':'')+'" data-a="ep" data-n="'+i+'"><i>'+i+'</i></button>';
+    eps='<div class="steps'+(total>16?' sm':'')+'">'+eps+'</div>';
+  }
+  return '<div class="card'+(isTd?' today':'')+'" data-id="'+x.id+'">'+
+    '<div class="top">'+poster+'<div style="flex:1;min-width:0"><div class="title">'+esc(x.title)+'</div><div class="meta">'+badges+'</div></div>'+
+    '<div><button class="mini" data-a="edit">수정</button><button class="mini" data-a="del">삭제</button></div></div>'+
+    (sched?'<div class="sched">'+sched+'</div>':'')+
+    (steps?eps:total?'<div class="bar'+(done?' full':'')+'"><i style="width:'+pct+'%"></i></div>':'<div style="height:10px"></div>')+
+    '<div class="prog"><span>'+prog+'</span>'+(total?'<span>'+pct+'%</span>':'')+'</div>'+
+    '<div class="ctl"><button class="btn ghost" data-a="minus">− 1화</button><button class="btn" data-a="plus"'+(done?' disabled style="opacity:.5"':'')+'>+ 1화 봤어요</button></div>'+
+    '</div>';
+}
+
+function render(){
+  var fs=[['all','전체'],['airing','방영 중'],['today','오늘 방영'],['watching','시청 중'],['done','완주']];
+  $('filters').innerHTML=fs.map(function(f){return '<button class="f'+(filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('');
+  var list=items.filter(function(x){
+    var done=x.total&&x.watched>=x.total;
+    if(filter==='airing')return x.status==='airing';
+    if(filter==='today')return x.status==='airing'&&x.days.indexOf(todayIdx)>-1;
+    if(filter==='watching')return !done&&x.watched>0;
+    if(filter==='done')return done;
+    return true;
+  });
+  $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">'+(items.length?'해당하는 작품이 없어요':'아직 등록한 작품이 없어요.<br>오른쪽 아래 ＋ 버튼으로 첫 작품을 등록해 보세요')+'</div>';
+}
+
+$('filters').addEventListener('click',function(e){
+  var t=e.target.closest('.f');if(!t)return;filter=t.dataset.f;render();
+});
+
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var c=b.closest('.card'),id=c.dataset.id,x=items.filter(function(i){return i.id===id;})[0];
+  if(!x)return;
+  var a=b.dataset.a;
+  if(a==='plus'){x.watched=x.total?Math.min(x.total,x.watched+1):x.watched+1;}
+  else if(a==='minus'){x.watched=Math.max(0,x.watched-1);}
+  else if(a==='ep'){var n=+b.dataset.n;x.watched=(x.watched===n)?n-1:n;}
+  else if(a==='del'){if(confirm('"'+x.title+'" 기록을 삭제할까요?'))items=items.filter(function(i){return i.id!==id;});}
+  else if(a==='edit'){
+    editId=id;formDays=x.days.slice();
+    $('fTitle').value=x.title;$('fPlat').value=x.plat;$('fKind').value=x.kind;$('fStatus').value=x.status;
+    $('fTotal').value=x.total||'';$('fWatched').value=x.watched;curPoster=x.poster||'';$('fTime').value=x.time||'';
+    $('daysBox').classList.toggle('hide',x.status!=='airing');
+    $('formTitle').textContent='작품 수정';$('saveBtn').textContent='저장하기';$('cancelBtn').classList.remove('hide');
+    drawDays();openSheet();return;
+  }
+  save();render();
+});
+
+var TK='ott-tmdb-key',API='https://api.themoviedb.org/3';
+function getKey(){try{return localStorage.getItem(TK)||'';}catch(e){return '';}}
+function setKey(k){try{localStorage.setItem(TK,k);}catch(e){}}
+function tm(path,params){
+  var key=getKey();
+  if(!key)return Promise.reject({code:'nokey'});
+  return fetch(API+path+'?api_key='+encodeURIComponent(key)+'&language=ko-KR'+(params||'')).then(function(r){
+    if(r.status===401)throw {code:'badkey'};
+    if(!r.ok)throw {code:'http',status:r.status};
+    return r.json();
+  });
+}
+function errTxt(e){
+  if(e&&e.code==='nokey')return '앱 맨 아래 ⚙️ 설정에서 TMDB API 키를 먼저 저장해 주세요.';
+  if(e&&e.code==='badkey')return 'API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.';
+  if(e&&e.code==='http')return 'TMDB 응답 오류('+e.status+')가 났어요. 잠시 뒤 다시 시도해 주세요.';
+  return '네트워크 오류가 났어요. 인터넷 연결을 확인해 주세요.';
+}
+var MAP=[[/netflix/i,'넷플릭스'],[/tving/i,'티빙'],[/wavve/i,'웨이브'],[/disney/i,'디즈니+'],[/coupang/i,'쿠팡플레이'],[/watcha/i,'왓챠'],[/youtube/i,'유튜브']];
+function mp(a){for(var i=0;i<a.length;i++)for(var j=0;j<MAP.length;j++)if(MAP[j][0].test(a[i]))return MAP[j][1];return null;}
+function dt(s){return new Date(s+'T00:00:00');}
+
+async function lookup(){
+  var t=$('fTitle').value.trim();
+  if(!t){$('fTitle').focus();return;}
+  var msg=$('aiMsg'),box=$('cands');box.innerHTML='';
+  $('lookupBtn').disabled=true;msg.textContent='검색 중…';
+  try{
+    var r=await tm('/search/tv','&query='+encodeURIComponent(t));
+    var list=(r.results||[]).slice(0,6);
+    if(!list.length){msg.textContent='TMDB에서 찾지 못했어요. 직접 입력해 주세요.';return;}
+    msg.textContent='맞는 작품을 눌러 주세요.';
+    box.innerHTML=list.map(function(x){
+      var img=x.poster_path?'<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w92'+esc(x.poster_path)+'">':'<div class="ph"></div>';
+      var yr=x.first_air_date?x.first_air_date.slice(0,4):'';
+      return '<button type="button" class="cand" data-id="'+esc(x.id)+'">'+img+'<span>'+esc(x.name)+(yr?' ('+yr+')':'')+'<small>'+esc((x.origin_country||[]).join(', '))+(x.original_name&&x.original_name!==x.name?' · '+esc(x.original_name):'')+'</small></span></button>';
+    }).join('');
+  }catch(e){msg.textContent=errTxt(e);}
+  finally{$('lookupBtn').disabled=false;}
+}
+
+async function pick(id){
+  var msg=$('aiMsg');$('cands').innerHTML='';msg.textContent='상세 정보를 불러오는 중…';
+  try{
+    var d=await tm('/tv/'+id,'&append_to_response=watch/providers');
+    var seasons=(d.seasons||[]).filter(function(s){return s.season_number>0&&s.episode_count>0;});
+    var ls=seasons.length?seasons[seasons.length-1]:null;
+    var eps=[];
+    if(ls){try{var sd=await tm('/tv/'+id+'/season/'+ls.season_number);eps=(sd.episodes||[]).filter(function(e){return e.air_date;});}catch(e){eps=[];}}
+    var today=new Date();today.setHours(0,0,0,0);
+    var nx=d.next_episode_to_air,lx=d.last_episode_to_air;
+    var dates=eps.map(function(e){return e.air_date;});
+    if(nx&&nx.air_date)dates.push(nx.air_date);
+    var uniq=dates.filter(function(v,i,a){return a.indexOf(v)===i;}).sort();
+    var batch=uniq.length<=2&&eps.length>3;
+    var first=d.first_air_date?dt(d.first_air_date):null;
+    var recent=lx&&lx.air_date&&(today-dt(lx.air_date))/864e5<=21;
+    var st;
+    if(batch&&dt(uniq[uniq.length-1])<=today)st='ended';
+    else if(batch)st='upcoming';
+    else if(d.status==='Ended'||d.status==='Canceled')st='ended';
+    else if(nx||recent)st='airing';
+    else if(!lx&&(d.status==='Planned'||d.status==='In Production'||(first&&first>today)))st='upcoming';
+    else st='ended';
+    var days=[];
+    if(st==='airing'&&!batch){
+      var near=uniq.slice().sort(function(a,b){return Math.abs(dt(a)-today)-Math.abs(dt(b)-today);}).slice(0,8);
+      var cnt={};near.forEach(function(s){var w=dt(s).getDay();cnt[w]=(cnt[w]||0)+1;});
+      var keys=Object.keys(cnt).map(Number);
+      days=near.length<=3?keys:keys.filter(function(w){return cnt[w]>=2;});
+      if(!days.length&&keys.length){keys.sort(function(a,b){return cnt[b]-cnt[a];});days=[keys[0]];}
+      days.sort();
+    }
+    var gids=(d.genres||[]).map(function(g){return g.id;});
+    var open=gids.indexOf(10764)>-1||gids.indexOf(10767)>-1||d.type==='Reality'||d.type==='Talk Show';
+    var total=(ls&&!(open&&st!=='ended'))?ls.episode_count:null;
+    var kind=gids.indexOf(16)>-1?'애니':open?'예능':'드라마';
+    var nets=(d.networks||[]).map(function(n){return n.name;});
+    var prov=[];
+    try{prov=((d['watch/providers'].results.KR||{}).flatrate||[]).map(function(p){return p.provider_name;});}catch(e){}
+    var kr=(d.origin_country||[]).indexOf('KR')>-1;
+    var plat=mp(nets)||(kr&&nets.length?'TV(방송)':null)||mp(prov)||(nets.length?'TV(방송)':'기타');
+    $('fTitle').value=d.name||$('fTitle').value;curPoster=d.poster_path||'';
+    var plats=Array.prototype.map.call($('fPlat').options,function(o){return o.value;});
+    if(plats.indexOf(plat)>-1)$('fPlat').value=plat;
+    $('fKind').value=kind;$('fStatus').value=st;
+    $('daysBox').classList.toggle('hide',st!=='airing');
+    formDays=days;drawDays();
+    $('fTotal').value=total||'';
+    var parts=[];
+    if(nets.length)parts.push('방송/제작: '+nets.slice(0,3).join(', '));
+    if(prov.length)parts.push('국내 스트리밍: '+prov.slice(0,4).join(', '));
+    if(st==='airing'&&days.length)parts.push('요일은 최근 방영일 기준');
+    if(st==='upcoming')parts.push('첫 방영 예정 '+(uniq[0]||d.first_air_date||'미정'));
+    if(open&&st!=='ended')parts.push('연속 방영 예능이라 총 회차는 비워 뒀어요');
+    msg.textContent='TMDB 기준 · '+parts.join(' · ')+' — 확인 후 등록하세요.';
+  }catch(e){msg.textContent=errTxt(e);}
+}
+$('cands').addEventListener('click',function(e){var b=e.target.closest('.cand');if(b)pick(b.dataset.id);});
+$('lookupBtn').onclick=lookup;
+$('fTitle').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();lookup();}});
+
+function openSheet(){$('sheet').classList.remove('hide');}
+function closeSheet(){$('sheet').classList.add('hide');}
+$('fab').onclick=function(){resetForm();$('cands').innerHTML='';$('aiMsg').textContent=getKey()?'':'앱 맨 아래 ⚙️ 설정에서 TMDB API 키를 먼저 저장해 주세요.';openSheet();};
+$('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet();});
+$('keySave').onclick=async function(){
+  var k=$('keyIn').value.trim(),m=$('keyMsg');
+  if(!k){m.textContent='키를 붙여넣어 주세요.';return;}
+  setKey(k);m.textContent='확인 중…';
+  try{await tm('/configuration');m.textContent='✅ 키가 정상이에요. 이 기기에 저장했어요.';$('keyIn').value='';}
+  catch(e){m.textContent=errTxt(e);}
+};
+$('exp').onclick=function(){
+  var s=JSON.stringify(items);$('bak').value=s;
+  try{navigator.clipboard.writeText(s);}catch(e){}
+  $('bakMsg').textContent='백업 내용을 칸에 채웠어요(복사가 안 되면 직접 복사하세요).';
+};
+$('imp').onclick=function(){
+  try{
+    var a=JSON.parse($('bak').value);if(!Array.isArray(a))throw 0;
+    var have={},n=0;items.forEach(function(x){have[x.id]=1;});
+    a.forEach(function(x){if(x&&x.id&&x.title&&Array.isArray(x.days)&&!have[x.id]){x.watched=+x.watched||0;items.push(x);n++;}});
+    save();render();$('bakMsg').textContent=n+'개 작품을 가져왔어요.';
+  }catch(e){$('bakMsg').textContent='백업 내용을 읽지 못했어요. 칸에 붙여넣었는지 확인해 주세요.';}
+};
+if(!getKey()){$('settings').open=true;}
+
+load();drawDays();render();
+</script>
+</body>
+</html>
